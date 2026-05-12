@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<h2>👤 {{ user.username }}'s Profile</h2>
+<p>💰 Token Balance: <strong>{{ user.tokens }}</strong></p>
+
+<h3 class="mt-1">My Listings</h3>
+{% if my_items %}
+<div class="grid">
+    {% for item in my_items %}
+    <div class="card">
+        <div class="flex" style="justify-content: space-between;">
+            <span class="chip">{{ item.category_name }}</span>
+            <span class="status-badge status-{{ item.status }}">{{ item.status }}</span>
+        </div>
+        <h4><a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.title }}</a></h4>
+        <p class="text-muted">{{ item.description[:80] }}…</p>
+        <span>💰 {{ item.price_tokens }} Tokens</span>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">You haven't posted any listings yet.</p>
+{% endif %}
+
+<h3 class="mt-1">My Interests</h3>
+{% if my_interests %}
+<ul style="list-style:none;">
+    {% for interest in my_interests %}
+    <li style="padding:0.3rem 0; border-bottom:1px solid #eee;">
+        <a href="{{ url_for('item_detail', item_id=interest.item_id) }}">{{ interest.item_title }}</a>
+        <span class="chip">{{ interest.item_status }}</span>
+        <span class="text-muted">– {{ interest.created_at[:10] }}</span>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p class="text-muted">You haven't expressed interest in any items yet.</p>
+{% endif %}
+{% endblock %}

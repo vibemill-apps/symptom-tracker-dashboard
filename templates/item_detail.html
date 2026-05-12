@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} – Symptom Swap{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="flex" style="justify-content: space-between;">
+        <span class="chip">{{ item.category_name }}</span>
+        <span class="status-badge status-{{ item.status }}">{{ item.status }}</span>
+    </div>
+    <h2>{{ item.title }}</h2>
+    <p class="text-muted">Posted by {{ item.seller_name }} · {{ item.created_at[:10] }}</p>
+    {% if item.image_filename %}
+        <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="image" class="item-image">
+    {% endif %}
+    <p style="margin-top:1rem; white-space: pre-wrap;">{{ item.description }}</p>
+    <p><strong>💰 Price:</strong> {{ item.price_tokens }} Tokens</p>
+
+    <div class="flex mt-1">
+        {% if session.user_id and item.user_id != session.user_id and item.status == 'available' %}
+            <form method="POST" action="{{ url_for('express_interest', item_id=item.id) }}" style="display:inline;">
+                <textarea name="message" placeholder="Optional message to seller…" rows="2" style="width:100%; margin-bottom:0.3rem;"></textarea>
+                <button type="submit" class="btn btn-success">✅ I'm interested</button>
+            </form>
+        {% endif %}
+        {% if session.user_id and item.user_id == session.user_id and item.status == 'available' %}
+            <form method="POST" action="{{ url_for('mark_sold', item_id=item.id) }}" style="display:inline;">
+                <button type="submit" class="btn btn-danger">🔒 Mark as Sold</button>
+            </form>
+        {% endif %}
+    </div>
+
+    {% if user_interested %}
+        <p class="mt-1" style="color:#27ae60;">✔ You've expressed interest in this item.</p>
+    {% endif %}
+</div>
+
+{% if interests and session.user_id == item.user_id %}
+<div class="card">
+    <h3>Interested Users</h3>
+    {% for interest in interests %}
+        <div style="border-bottom:1px solid #eee; padding:0.5rem 0;">
+            <strong>{{ interest.username }}</strong>
+            {% if interest.message %}
+                <p class="text-muted">“{{ interest.message }}”</p>
+            {% endif %}
+            <span class="text-muted">{{ interest.created_at[:16] }}</span>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<a href="{{ url_for('index') }}" class="btn">← Back to listings</a>
+{% endblock %}

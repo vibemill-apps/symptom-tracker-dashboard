@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Symptom Swap – Browse Listings{% endblock %}
+{% block content %}
+<h2 class="mb-1">📋 Symptom & Health Tip Exchange</h2>
+<p class="text-muted mb-1">Track symptoms, share advice, trade self-care tools. No real payments — use Tokens!</p>
+
+<form method="GET" action="{{ url_for('index') }}" class="flex mb-1">
+    <input type="text" name="search" placeholder="Search listings…" value="{{ search }}" style="flex:1; min-width:200px;">
+    <select name="category">
+        <option value="">All categories</option>
+        {% for cat in categories %}
+            <option value="{{ cat.name }}" {% if selected_category == cat.name %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn">Filter</button>
+</form>
+
+{% if items %}
+<div class="grid">
+    {% for item in items %}
+    <div class="card">
+        <div class="flex" style="justify-content: space-between;">
+            <span class="chip">{{ item.category_name }}</span>
+            <span class="status-badge status-{{ item.status }}">{{ item.status }}</span>
+        </div>
+        <h3 style="margin-top:0.5rem;"><a href="{{ url_for('item_detail', item_id=item.id) }}" style="text-decoration:none;color:#2c3e50;">{{ item.title }}</a></h3>
+        <p class="text-muted">{{ item.description[:120] }}{% if item.description|length > 120 %}…{% endif %}</p>
+        <div class="flex mt-1">
+            <span>💰 {{ item.price_tokens }} Tokens</span>
+            <span>👤 {{ item.seller_name }}</span>
+        </div>
+        {% if item.image_filename %}
+            <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="image" class="item-image" style="max-height:120px; margin-top:0.5rem;">
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">No listings found. <a href="{{ url_for('post_item') }}">Post one!</a></p>
+{% endif %}
+{% endblock %}
